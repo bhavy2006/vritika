@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product manager – Vritika</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.pm{border:1px solid var(--line);padding:16px;margin:0 0 16px;background:#fff}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}
+@media(max-width:700px){.row{grid-template-columns:1fr}}
+.tr{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tr img{width:64px;aspect-ratio:3/4;object-fit:cover;border:1px solid var(--line)}
+.st{color:var(--muted);font-size:16px;margin:4px 0 10px}
+.num{display:inline-block;background:var(--blue);color:#fff;border-radius:10px;padding:0 10px;font-size:15px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><div class="bar"><a class="logo" href="index.html">Vritika</a><nav><a href="product.html">View website</a></nav></div></header>
+<main>
+<h1>Product manager</h1>
+<div class="note">
+<b>How to use</b><br>
+1. Add or change products below. For photos, choose 4 to 6 photos together. The first one is the main photo.<br>
+2. Press <b>Download updated files</b>. You get a zip file.<br>
+3. Unzip it into your website folder and replace the old files when asked.<br>
+4. Upload the website folder to your hosting again. Customers see the change after that.<br>
+This page only prepares the files. It cannot change your live website by itself.
+</div>
+<div id="list"></div>
+<p><button class="btn line" id="add" type="button">+ Add product</button> &nbsp; <button class="btn" id="dl" type="button">Download updated files (zip)</button></p>
+<p id="msg"></p>
+</main>
+<footer>Vritika product manager</footer>
+<script src="products.js"></script>
+<script src="script.js"></script>
+<script>
+(function(){
+var items=PRODUCTS.map(function(p){return {n:p.n,c:p.c,p:p.p,folder:p.folder||"",count:p.count||0,ph:null}});
+var list=document.getElementById("list"),msg=document.getElementById("msg");
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
+function render(){
+  var h="";
+  items.forEach(function(it,i){
+    var opts=CATS.map(function(c){return '<option value="'+c.id+'"'+(c.id===it.c?" selected":"")+'>'+c.name+'</option>'}).join("");
+    var th="",st="";
+    if(it.ph){th=it.ph.map(function(x){return '<img alt="" src="'+x.url+'">'}).join("");st=it.ph.length+" new photos selected"+(it.ph.length<4?". Please choose at least 4.":".")}
+    else if(it.folder&&it.count){for(var j=1;j<=it.count;j++)th+='<img alt="" src="img/'+it.folder+'/'+j+'.jpg" onerror="this.style.display=\'none\'">';st="Current photos from the website. Choose new photos to replace them all."}
+    else st="No photos yet.";
+    h+='<div class="pm" data-i="'+i+'"><span class="num">Product '+(i+1)+'</span><div class="row"><div><label>Product name</label><input data-f="n" value="'+esc(it.n)+'"></div><div><label>Category</label><select data-f="c">'+opts+'</select></div><div><label>Price</label><input data-f="p" value="'+esc(it.p)+'"></div></div><label>Photos (4 to 6, choose together)</label><input type="file" accept="image/*" multiple data-f="files"><div class="tr">'+th+'</div><p class="st">'+st+'</p><button class="btn line" type="button" data-del="1">Delete product</button></div>';
+  });
+  list.innerHTML=h||"<p>No products yet. Press Add product.</p>";
+}
+list.addEventListener("input",function(e){var f=e.target.getAttribute("data-f");if(f==="files")return;var i=e.target.closest(".pm").getAttribute("data-i");items[i][f]=e.target.value});
+list.addEventListener("click",function(e){if(e.target.getAttribute("data-del")){var i=e.target.closest(".pm").getAttribute("data-i");if(confirm("Delete this product?")){items.splice(i,1);render()}}});
+list.addEventListener("change",function(e){
+  if(e.target.getAttribute("data-f")!=="files")return;
+  var i=e.target.closest(".pm").getAttribute("data-i"),files=Array.prototype.slice.call(e.target.files,0,6);
+  if(!files.length)return;
+  msg.textContent="Preparing photos...";
+  Promise.all(files.map(shrink)).then(function(r){items[i].ph=r;msg.textContent=e.target.files.length>6?"Only the first 6 photos were used.":"";render()}).catch(function(){msg.textContent="One of the photos could not be read. Please try again."});
+});
+function shrink(file){return new Promise(function(ok,no){
+  var u=URL.createObjectURL(file),im=new Image();
+  im.onload=function(){var m=1100,s=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);cv.toBlob(function(b){b?ok({blob:b,url:URL.createObjectURL(b)}):no()},"image/jpeg",0.82)};
+  im.onerror=no;im.src=u})}
+document.getElementById("add").onclick=function(){items.push({n:"New product",c:CATS[0].id,p:"₹0",folder:"",count:0,ph:null});render();window.scrollTo(0,document.body.scrollHeight)};
+
+function crc32(u){var t=crc32.t;if(!t){t=crc32.t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}var x=0xFFFFFFFF;for(var i=0;i<u.length;i++)x=t[(x^u[i])&255]^(x>>>8);return(x^0xFFFFFFFF)>>>0}
+function zip(files){var enc=new TextEncoder(),parts=[],cd=[],off=0;
+  files.forEach(function(f){var nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+    var l=new DataView(new ArrayBuffer(30));l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x0800,true);l.setUint16(12,0x21,true);l.setUint32(14,crc,true);l.setUint32(18,sz,true);l.setUint32(22,sz,true);l.setUint16(26,nm.length,true);
+    parts.push(new Uint8Array(l.buffer),nm,f.data);
+    var c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+sz});
+  var cs=0;cd.forEach(function(x){cs+=x.length});
+  var e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(cd,[new Uint8Array(e.buffer)]),{type:"application/zip"})}
+
+document.getElementById("dl").onclick=function(){
+  var used={};items.forEach(function(it){if(it.folder)used[it.folder]=1});
+  var files=[],enc=new TextEncoder(),jobs=[];
+  items.forEach(function(it){
+    if(it.ph){
+      if(!it.folder){var n=1;while(used[it.c+"-"+n])n++;it.folder=it.c+"-"+n;used[it.folder]=1}
+      it.count=it.ph.length;
+      it.ph.forEach(function(x,k){jobs.push(x.blob.arrayBuffer().then(function(b){files.push({name:"img/"+it.folder+"/"+(k+1)+".jpg",data:new Uint8Array(b)})}))});
+    }
+  });
+  var short=items.filter(function(it){return it.ph&&it.ph.length<4}).length;
+  if(short&&!confirm("Some products have fewer than 4 photos. Continue anyway?"))return;
+  Promise.all(jobs).then(function(){
+    var js="// Product list. Easiest way to change it: open admin.html, then download the updated files.\nvar PRODUCTS = [\n"+items.map(function(it){return "  "+JSON.stringify({n:it.n,c:it.c,p:it.p,folder:it.folder,count:it.count})}).join(",\n")+"\n];\n";
+    files.unshift({name:"products.js",data:enc.encode(js)});
+    var a=document.createElement("a");a.href=URL.createObjectURL(zip(files));a.download="vritika-update.zip";document.body.appendChild(a);a.click();a.remove();
+    msg.textContent="Downloaded vritika-update.zip. Unzip it into your website folder and replace the old files.";render();
+  });
+};
+render();
+})();
+</script>
+</body>
+</html>
