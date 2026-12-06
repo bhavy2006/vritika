@@ -1,7 +1,7 @@
 // Product list. Easiest way to change it: open admin.html, then download the updated files.
 // n = name, c = category, p = price, d = description, folder = photo folder inside img, count = number of photos
 var PRODUCTS = [
-  {"n":"Cotton Printed Kurti","c":"ethnic","p":"₹899","d":"A soft and comfortable kurti for daily wear, with a neat printed design.\nMessage us on WhatsApp for available sizes and colours.","folder":"ethnic-1","count":5},
+  {"n":"Cotton Printed Kurti","c":"ethnic","p":"₹899","d":"A soft and comfortable kurti for daily wear, with a neat printed design.\nMessage us on WhatsApp for available sizes and colours.","folder":"ethnic-1","count":6},
   {"n":"Embroidered Anarkali Set","c":"ethnic","p":"₹1,899","d":"A graceful Anarkali set with fine embroidery, made for festivals and family functions.\nMessage us on WhatsApp for available sizes and colours.","folder":"ethnic-2","count":5},
   {"n":"Casual Co-ord Set","c":"western","p":"₹1,299","d":"A matching top and bottom set that is easy to style for college, work or a day out.\nMessage us on WhatsApp for available sizes and colours.","folder":"western-1","count":5},
   {"n":"Floral Midi Dress","c":"western","p":"₹1,499","d":"A light floral midi dress with a flattering fit, good for brunches and parties.\nMessage us on WhatsApp for available sizes and colours.","folder":"western-2","count":5},
